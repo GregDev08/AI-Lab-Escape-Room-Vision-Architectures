@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI CyberLab: Vision Architectures</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 selection:bg-emerald-500 selection:text-black">
+
+  <!-- Header / Barra de Estado -->
+  <header class="w-full max-w-4xl mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel p-4 rounded-xl">
+    <div>
+      <h1 class="text-2xl font-bold text-emerald-400 tracking-wider glow-text-emerald">⚡ AI CYBERLAB ESCAPE</h1>
+      <p class="text-xs text-slate-400">Reconfiguración de Pipeline de Visión Computacional</p>
+    </div>
+    
+    <div id="progress-bar" class="flex gap-2">
+      <span id="badge-1" class="px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-500/50 rounded text-xs font-bold">Sala 1: ResNet</span>
+      <span id="badge-2" class="px-3 py-1 bg-slate-900/60 text-slate-500 border border-slate-700/50 rounded text-xs font-bold">Sala 2: MobileNet</span>
+      <span id="badge-3" class="px-3 py-1 bg-slate-900/60 text-slate-500 border border-slate-700/50 rounded text-xs font-bold">Sala 3: YOLO11</span>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal del Juego -->
+  <main id="game-container" class="w-full max-w-4xl glass-panel rounded-xl p-6 sm:p-8 relative overflow-hidden">
+    
+    <!-- SALA 1: RESNET -->
+    <section id="room-1" class="space-y-6">
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <h2 class="text-xl font-bold text-emerald-400 glow-text-emerald">SALA 1: El Desvanecimiento del Gradiente (ResNet)</h2>
+        <p class="text-sm text-slate-300 mt-1">
+          La señal de retropropagación se disipa a partir de la capa 50. Activa la <span class="text-amber-400">Conexión Residual (Skip Connection)</span> para transferir la entrada directamente a las capas superiores.
+        </p>
+      </div>
+
+      <button class="hint-button" data-hint="Las conexiones residuales crean un camino directo para que la entrada y el gradiente atraviesen el bloque. Piensa en la operación que combina la transformación aprendida con esa ruta directa.">💡 Pista Teórica</button>
+
+      <div class="bg-slate-950/80 p-6 rounded-lg border border-slate-800 space-y-4 text-center">
+        <p class="text-sm text-slate-400">¿Qué ecuación matemática resuelve el bloque residual para evitar la degradación?</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <button data-option="A" class="btn-option btn-cyber p-4 bg-slate-900/90 border border-slate-700/60 rounded-lg hover:border-emerald-500 hover:text-emerald-400 text-slate-300 font-mono">
+            A) y = F(x) * x
+          </button>
+          <button data-option="B" class="btn-option btn-cyber p-4 bg-slate-900/90 border border-slate-700/60 rounded-lg hover:border-emerald-500 hover:text-emerald-400 text-slate-300 font-mono">
+            B) y = F(x) + x
+          </button>
+          <button data-option="C" class="btn-option btn-cyber p-4 bg-slate-900/90 border border-slate-700/60 rounded-lg hover:border-emerald-500 hover:text-emerald-400 text-slate-300 font-mono">
+            C) y = F(x) / x
+          </button>
+        </div>
+      </div>
+      
+      <p id="feedback-1" class="text-sm font-bold text-center h-6 transition-all duration-300"></p>
+    </section>
+
+    <!-- SALA 2: MOBILENET & EFFICIENTNET -->
+    <section id="room-2" class="hidden space-y-6">
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <h2 class="text-xl font-bold text-emerald-400 glow-text-emerald">SALA 2: Optimización Periférica (MobileNet / EfficientNet)</h2>
+        <p class="text-sm text-slate-300 mt-1">
+          El servidor embebido del laboratorio tiene almacenamiento crítico. Debes optimizar el modelo para correr a <span class="text-emerald-400">≥ 60 FPS</span> consumiendo <span class="text-emerald-400">≤ 45 MB</span> de RAM, con una precisión mínima de <span class="text-emerald-400">75%</span>.
+        </p>
+      </div>
+
+      <button class="hint-button" data-hint="El Compound Scaling ajusta profundidad, anchura y resolución de forma coordinada. La convolución separable reduce mucho el coste computacional al factorizar la operación espacial y la de canales.">💡 Pista Teórica</button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-950/80 p-6 rounded-lg border border-slate-800">
+        <!-- Controles / Sliders -->
+        <div class="space-y-4">
+          <div>
+            <label for="select-conv" class="text-xs text-slate-400 block mb-1">Tipo de Convolución:</label>
+            <select id="select-conv" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-emerald-400 font-mono focus:outline-none focus:border-emerald-500">
+              <option value="standard">Convolución Estándar 3x3</option>
+              <option value="depthwise">Depthwise Separable Conv (MobileNet)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="slider-depth" class="text-xs text-slate-400 block mb-1">Profundidad (d - Capas): <output id="value-depth">d: 1.0</output></label>
+            <input id="slider-depth" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full accent-emerald-500">
+          </div>
+
+          <div>
+            <label for="slider-width" class="text-xs text-slate-400 block mb-1">Anchura (w - Canales): <output id="value-width">w: 1.0</output></label>
+            <input id="slider-width" type="range" min="0.25" max="1.5" step="0.25" value="1.0" class="w-full accent-emerald-500">
+          </div>
+
+          <div>
+            <label for="slider-res" class="text-xs text-slate-400 block mb-1">Resolución de entrada (r): <output id="value-res">r: 224px</output></label>
+            <input id="slider-res" type="range" min="128" max="416" step="32" value="224" class="w-full accent-emerald-500">
+          </div>
+        </div>
+
+        <!-- Panel de Rendimiento / Métricas -->
+        <div class="flex flex-col justify-between bg-slate-900/90 p-4 rounded border border-slate-800 font-mono space-y-3">
+          <h3 class="text-xs uppercase text-slate-400 border-b border-slate-800 pb-2">Métricas en Tiempo Real</h3>
+          <div class="flex justify-between text-sm">
+            <span>Uso de Memoria RAM:</span>
+            <span id="val-ram" class="text-rose-400 font-bold">-- MB</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span>Tasa de Frames (FPS):</span>
+            <span id="val-fps" class="text-amber-400 font-bold">-- FPS</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span>Precisión Estimada:</span>
+            <span id="val-acc" class="text-emerald-400 font-bold">--%</span>
+          </div>
+
+          <button id="btn-verify-room2" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded btn-cyber transition mt-2">
+            APLICAR CONFIGURACIÓN
+          </button>
+        </div>
+      </div>
+
+      <p id="feedback-2" class="text-sm font-bold text-center h-6 transition-all duration-300"></p>
+    </section>
+
+    <!-- SALA 3: YOLO11 -->
+    <section id="room-3" class="hidden space-y-6">
+      <div class="border-l-4 border-emerald-500 pl-4">
+        <h2 class="text-xl font-bold text-emerald-400 glow-text-emerald">SALA 3: Transfer Learning Terminal (YOLO11)</h2>
+        <p class="text-sm text-slate-300 mt-1">
+          Completa el script de Python en PyTorch/Ultralytics para reentrenar YOLO11. Usa la variante **nano** adecuada para edge y congela el **backbone** (primeras 10 capas).
+        </p>
+      </div>
+
+      <button class="hint-button" data-hint="En Transfer Learning aprovechas pesos preentrenados y congelas parte del backbone para conservar características generales. La variante nano está pensada para dispositivos con recursos limitados.">💡 Pista Teórica</button>
+
+      <div class="bg-slate-950/90 p-6 rounded-lg border border-slate-800 font-mono text-sm space-y-3 text-slate-300">
+        <p class="text-xs text-slate-500"># --- SCRIPT DE FINE-TUNING YOLO11 ---</p>
+        <p>from ultralytics import YOLO</p>
+        <p>
+          model = YOLO(<input id="code-weights" type="text" placeholder="'yolo11n.pt'" class="bg-slate-900 border border-slate-700 text-amber-400 px-2 py-1 rounded w-36 focus:outline-none focus:border-emerald-500">)
+        </p>
+        <p>
+          results = model.train(
+        </p>
+        <p class="pl-6">data='lab_access.yaml',</p>
+        <p class="pl-6">
+          epochs=<input id="code-epochs" type="text" placeholder="50" class="bg-slate-900 border border-slate-700 text-amber-400 px-2 py-1 rounded w-20 focus:outline-none focus:border-emerald-500">,
+        </p>
+        <p class="pl-6">
+          freeze=<input id="code-freeze" type="text" placeholder="10" class="bg-slate-900 border border-slate-700 text-amber-400 px-2 py-1 rounded w-20 focus:outline-none focus:border-emerald-500">, <span class="text-xs text-slate-500"># Congelar capas de backbone</span>
+        </p>
+        <p class="pl-6">imgsz=640</p>
+        <p>)</p>
+
+        <button id="btn-run-code" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded btn-cyber transition mt-4">
+          ▶ EJECUTAR ENTRENAMIENTO
+        </button>
+      </div>
+
+      <p id="feedback-3" class="text-sm font-bold text-center whitespace-pre-line min-h-[4rem] transition-all duration-300"></p>
+    </section>
+
+    <!-- PANTALLA DE VICTORIA -->
+    <section id="room-win" class="hidden text-center py-12 space-y-4">
+      <div id="win-confetti" class="win-confetti" aria-hidden="true"></div>
+      <h2 class="text-4xl font-bold text-emerald-400 glow-text-emerald">🎉 ¡ACCESO CONCEDIDO!</h2>
+      <p class="text-slate-300 max-w-lg mx-auto">
+        El pipeline de YOLO11 se ha reconfigurado exitosamente. La puerta principal del CyberLab se ha desbloqueado.
+      </p>
+    </section>
+
+  </main>
+
+  <div id="hint-modal" class="hint-modal hidden" role="dialog" aria-modal="true" aria-labelledby="hint-title">
+    <div class="hint-dialog">
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="hint-title" class="text-lg font-bold text-emerald-400">💡 Pista Teórica</h2>
+        <button id="close-hint" class="hint-close" type="button" aria-label="Cerrar pista">×</button>
+      </div>
+      <p id="hint-content" class="mt-4 text-sm leading-6 text-slate-300"></p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/puzzle1.js"></script>
+  <script src="js/puzzle2.js"></script>
+  <script src="js/puzzle3.js"></script>
+</body>
+</html>
